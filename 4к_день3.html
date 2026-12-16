@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>День 3. Формализация требований и приоритизация | Учебная практика</title>
+<style>
+    :root {
+        --ink: #1a1a2e;
+        --paper: #fafaf7;
+        --accent: #2563eb;
+        --accent-soft: #eff6ff;
+        --muted: #6b7280;
+        --line: #e5e7eb;
+        --warn: #b45309;
+        --warn-bg: #fffbeb;
+        --ok: #166534;
+        --ok-bg: #f0fdf4;
+    }
+    * { box-sizing: border-box; }
+    body {
+        font-family: 'Georgia', 'Times New Roman', serif;
+        background: var(--paper);
+        color: var(--ink);
+        line-height: 1.7;
+        margin: 0;
+        padding: 0;
+    }
+    .page {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 48px 32px 80px;
+    }
+    .kicker {
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        font-size: 0.75rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent);
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+    h1 {
+        font-size: 2.1rem;
+        line-height: 1.2;
+        margin: 0 0 12px;
+        font-weight: 700;
+    }
+    .subtitle {
+        font-size: 1.05rem;
+        color: var(--muted);
+        margin: 0 0 32px;
+    }
+    .meta-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        padding: 16px 0;
+        border-top: 2px solid var(--ink);
+        border-bottom: 1px solid var(--line);
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-bottom: 40px;
+    }
+    .meta-bar strong { color: var(--ink); }
+    h2 {
+        font-size: 1.4rem;
+        margin: 48px 0 16px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--line);
+    }
+    h3 {
+        font-size: 1.12rem;
+        margin: 28px 0 10px;
+    }
+    h4 {
+        font-size: 1rem;
+        margin: 20px 0 8px;
+        color: var(--accent);
+    }
+    p { margin: 0 0 14px; }
+    .note {
+        background: var(--accent-soft);
+        border: 1px solid #bfdbfe;
+        border-radius: 8px;
+        padding: 16px 20px;
+        margin: 18px 0;
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        font-size: 0.9rem;
+    }
+    .note strong { color: var(--accent); }
+    .note.warn {
+        background: var(--warn-bg);
+        border-color: #fcd34d;
+    }
+    .note.warn strong { color: var(--warn); }
+    .note.ok {
+        background: var(--ok-bg);
+        border-color: #bbf7d0;
+    }
+    .note.ok strong { color: var(--ok); }
+
+    .schedule {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        overflow: hidden;
+        margin: 24px 0 32px;
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+    }
+    .schedule-row {
+        display: grid;
+        grid-template-columns: 80px 1fr;
+        border-bottom: 1px solid var(--line);
+    }
+    .schedule-row:last-child { border-bottom: none; }
+    .schedule-row > div { padding: 16px 18px; }
+    .pair-num {
+        background: var(--ink);
+        color: #fff;
+        font-weight: 700;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+    }
+    .pair-body strong { display: block; margin-bottom: 4px; }
+    .type {
+        display: inline-block;
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #e5e7eb;
+        color: #374151;
+        margin-bottom: 6px;
+    }
+    .type.lecture { background: #dbeafe; color: #1e40af; }
+    .type.practice { background: #dcfce7; color: #166534; }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 18px 0 24px;
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        font-size: 0.85rem;
+    }
+    th {
+        text-align: left;
+        background: #f3f4f6;
+        padding: 10px 12px;
+        border-bottom: 2px solid var(--line);
+        font-weight: 700;
+    }
+    td {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+    }
+
+    .variant {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 20px 24px;
+        margin: 18px 0;
+        background: #fff;
+    }
+    .variant-header {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+        border-bottom: 1px dashed var(--line);
+    }
+    .variant-num {
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #fff;
+        background: var(--accent);
+        padding: 4px 10px;
+        border-radius: 4px;
+    }
+    .variant-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin: 0;
+    }
+    .variant dl {
+        margin: 0;
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        font-size: 0.88rem;
+    }
+    .variant dt {
+        font-weight: 700;
+        color: var(--ink);
+        margin-top: 10px;
+    }
+    .variant dd {
+        margin: 2px 0 0 0;
+        color: #374151;
+    }
+
+    ul, ol { margin: 0 0 16px; padding-left: 22px; }
+    li { margin-bottom: 8px; }
+    .checklist { list-style: none; padding-left: 0; }
+    .checklist li::before {
+        content: '☐';
+        margin-right: 10px;
+        color: var(--accent);
+        font-weight: 700;
+    }
+    .footer {
+        margin-top: 56px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        font-size: 0.8rem;
+        color: var(--muted);
+    }
+    .sources {
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        font-size: 0.82rem;
+        color: #374151;
+        line-height: 1.6;
+    }
+    .sources li { margin-bottom: 6px; }
+    code {
+        font-family: 'SF Mono', Consolas, monospace;
+        background: #f3f4f6;
+        padding: 1px 6px;
+        border-radius: 4px;
+        font-size: 0.85em;
+    }
+    .ref {
+        font-size: 0.78rem;
+        color: var(--muted);
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+    }
+    @media (max-width: 600px) {
+        .page { padding: 28px 18px 60px; }
+        h1 { font-size: 1.5rem; }
+        .schedule-row { grid-template-columns: 55px 1fr; }
+        .variant-header { flex-direction: column; gap: 6px; }
+    }
+</style>
+</head>
+<body>
+<div class="page">
+
+    <div class="kicker">Учебная практика · День 3 из 5</div>
+    <h1>Формализация требований, приоритизация и MVP</h1>
+    <p class="subtitle">User Stories по INVEST, критерии приёмки Given-When-Then, MoSCoW, MVP по Эрику Райсу, реестр рисков. Сценарий третьего дня с заданиями по вариантам.</p>
+
+    <div class="meta-bar">
+        <span><strong>Курс:</strong> 4</span>
+        <span><strong>Специальность:</strong> Разработчик программного обеспечения</span>
+        <span><strong>Формат:</strong> 4 пары по 1,5 часа</span>
+        <span><strong>Тип дня:</strong> лекция + 3 практики</span>
+        <span><strong>Форма работы:</strong> команды по 3–4 человека</span>
+    </div>
+
+    <!-- ====== ЦЕЛИ ====== -->
+    <h2>1. Цели и результаты дня</h2>
+    <p><strong>Цель:</strong> преобразовать проверенные потребности заказчика в формализованные требования, приоритизировать их и зафиксировать MVP-скоуп с реестром рисков.</p>
+    <p><strong>Задачи:</strong></p>
+    <ul>
+        <li>Написать User Stories в формате «Как…, я хочу…, чтобы…» и проверить их по INVEST.</li>
+        <li>Составить критерии приёмки в формате Given-When-Then.</li>
+        <li>Провести приоритизацию по MoSCoW и зафиксировать MVP-скоуп.</li>
+        <li>Построить матрицу «ценность — сложность» для всех требований.</li>
+        <li>Составить реестр рисков с вероятностью, влиянием и стратегией реагирования.</li>
+    </ul>
+
+    <div class="note">
+        <strong>Обоснование.</strong> По данным Standish Group CHAOS Report, нечёткие или изменчивые требования стабильно входят в тройку главных причин провала IT-проектов; в оригинальном отчёте 1994 года 12,3% провалов были напрямую связаны с «изменением требований и спецификаций». Более поздние данные Standish показывают, что в среднем 28% проектов у «чемпионов» и 68% у «отстающих» сталкиваются с расползанием скоупа (scope creep).[reference:0][reference:1] Формализация и приоритизация на третьем дне — это прямой способ снизить вероятность попадания в эту статистику.
+    </div>
+
+    <!-- ====== РАСПИСАНИЕ ====== -->
+    <h2>2. Структура дня</h2>
+    <div class="schedule">
+        <div class="schedule-row">
+            <div class="pair-num">Пара 1</div>
+            <div class="pair-body">
+                <span class="type lecture">Лекция</span>
+                <strong>User Stories, INVEST, критерии приёмки, MoSCoW, MVP, реестр рисков</strong>
+                Форматы, происхождение, типичные ошибки.
+            </div>
+        </div>
+        <div class="schedule-row">
+            <div class="pair-num">Пара 2</div>
+            <div class="pair-body">
+                <span class="type practice">Практика</span>
+                <strong>Написание User Stories и критериев приёмки по варианту</strong>
+                Каждая команда формализует потребности своего заказчика из Дней 1–2.
+            </div>
+        </div>
+        <div class="schedule-row">
+            <div class="pair-num">Пара 3</div>
+            <div class="pair-body">
+                <span class="type practice">Практика</span>
+                <strong>Приоритизация MoSCoW и фиксация MVP</strong>
+                Распределение требований по категориям, матрица «ценность — сложность», cut line.
+            </div>
+        </div>
+        <div class="schedule-row">
+            <div class="pair-num">Пара 4</div>
+            <div class="pair-body">
+                <span class="type practice">Практика + сдача</span>
+                <strong>Реестр рисков и сдача результатов дня</strong>
+                Риски с вероятностью, влиянием, владельцем и стратегией; итоговая проверка комплекта.
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== ПАРА 1 ====== -->
+    <h2>3. Пара 1. Теоретический блок</h2>
+
+    <h3>3.1. User Stories: формат и происхождение</h3>
+    <p>User Story — это короткое описание функциональности с точки зрения пользователя, а не техническая спецификация. Кент Бек ввёл этот термин в экстремальном программировании (XP), чтобы уйти от длинных письменных спецификаций к более неформальному и диалоговому стилю работы с требованиями. Мартин Фаулер подчёркивает: история должна помещаться на карточке, и до начала разработки её детали намеренно не раскрываются — достаточно понимания, позволяющего приоритизировать её относительно других.[reference:2]</p>
+
+    <p><strong>Канонический формат</strong> (Connextra):</p>
+    <div class="note">
+        <code>Как [роль], я хочу [действие], чтобы [ценность/причина].</code>
+    </div>
+    <p>Часть «чтобы» — критична. Именно она показывает, зачем пользователю действие, и помогает отделить реальную потребность от «хотелки».</p>
+
+    <h3>3.2. INVEST: чек-лист качества истории</h3>
+    <p>Мнемоника INVEST предложена Биллом Уэйком в статье 2003 года «INVEST in Good Stories, and SMART Tasks» и популяризирована Майком Коном в книге «User Stories Applied» (2004).[reference:3][reference:4]</p>
+
+    <table>
+        <thead><tr><th>Буква</th><th>Критерий</th><th>Что проверяется</th></tr></thead>
+        <tbody>
+            <tr><td><strong>I</strong></td><td>Independent</td><td>Историю можно реализовать в любом порядке, без жёсткой зависимости от других</td></tr>
+            <tr><td><strong>N</strong></td><td>Negotiable</td><td>Детали обсуждаются с заказчиком в процессе, а не фиксируются раз и навсегда</td></tr>
+            <tr><td><strong>V</strong></td><td>Valuable</td><td>История представляет ценность для пользователя или заказчика</td></tr>
+            <tr><td><strong>E</strong></td><td>Estimable</td><td>Команда может дать разумную оценку трудозатрат</td></tr>
+            <tr><td><strong>S</strong></td><td>Small</td><td>История помещается в одну итерацию (обычно несколько человеко-дней)</td></tr>
+            <tr><td><strong>T</strong></td><td>Testable</td><td>Можно написать проверку, подтверждающую, что история работает</td></tr>
+        </tbody>
+    </table>
+
+    <h3>3.3. Критерии приёмки: Given-When-Then</h3>
+    <p>Критерии приёмки — это условия, при которых история считается выполненной. Формат <strong>Given-When-Then</strong> пришёл из Behavior-Driven Development (BDD), предложенного Дэном Нортом. Он описывает сценарий в трёх частях: исходное состояние (Given), действие или событие (When), ожидаемый результат (Then).[reference:5] Формат ценен тем, что понятен и нетехническим стейкхолдерам: заказчик может прочитать сценарий и сказать, соответствует ли он его ожиданиям.</p>
+
+    <div class="note ok">
+        <strong>Пример критерия приёмки для истории «показать прогноз очереди»:</strong><br>
+        <em>Given</em> студент открыл экран прогноза на сегодня,<br>
+        <em>When</em> данные о загруженности обновлены менее 15 минут назад,<br>
+        <em>Then</em> отображается вероятность очереди в процентах и текстовая расшифровка («Высокая вероятность» / «Низкая вероятность»).
+    </div>
+
+    <h3>3.4. MoSCoW: приоритизация требований</h3>
+    <p>Метод MoSCoW разработан Дай Клеггом в 1994 году для Rapid Application Development (RAD) и с 2002 года широко применяется в DSDM (Dynamic Systems Development Method).[reference:6] Аббревиатура расшифровывается как <strong>Must have, Should have, Could have, Won’t have</strong>; вставные «o» добавлены для произносимости.</p>
+
+    <table>
+        <thead><tr><th>Категория</th><th>Смысл</th><th>Тест</th></tr></thead>
+        <tbody>
+            <tr>
+                <td><strong>Must have</strong></td>
+                <td>Критично для текущего релиза. Без хотя бы одного Must релиз считается провальным.</td>
+                <td>«Если мы это выкинем — проект останется жизнеспособным?» Если нет — это Must.</td>
+            </tr>
+            <tr>
+                <td><strong>Should have</strong></td>
+                <td>Важно, но при угрозе срока может быть отложено.</td>
+                <td>Есть обходной путь на время?</td>
+            </tr>
+            <tr>
+                <td><strong>Could have</strong></td>
+                <td>Желательно, но не критично; первое, что снимается при нехватке времени.</td>
+                <td>Можно ли жить без этого в первой версии?</td>
+            </tr>
+            <tr>
+                <td><strong>Won’t have</strong></td>
+                <td>Сознательно не входит в текущий скоуп. Фиксация отказов так же важна, как и фиксация включений.</td>
+                <td>Почему это не делаем сейчас?</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>Agile Business Consortium (владелец DSDM) рекомендует удерживать долю усилий на Must-have на уровне <strong>не более 60%</strong> от общего объёма работ. Это оставляет пространство для манёвра: если Must-требования займут 90% времени, любая проблема превращает релиз в провал.[reference:7]</p>
+
+    <h3>3.5. MVP: минимально жизнеспособный продукт</h3>
+    <p>Эрик Райс в «The Lean Startup» определяет MVP как версию продукта, которая позволяет пройти полный цикл <strong>Build-Measure-Learn</strong> с минимальными усилиями и за минимальное время. Цель MVP — не «недоделанный продукт», а инструмент для получения <strong>подтверждённого обучения</strong> (validated learning) о потребностях пользователей.[reference:8][reference:9]</p>
+
+    <p>Важно не путать MVP с «минимальным релизом». Microsoft в материалах по product management различает <strong>Minimum Credible Release (MCR)</strong> — минимальный набор историй, который делает инкремент достойным выпуска, и <strong>MVP</strong> — минимальный продукт, позволяющий получить обратную связь от ранних адоптеров. Для учебной практики на 5 дней ближе MCR: нужно определить «линию отсечения», ниже которой релиз не имеет смысла.[reference:10]</p>
+
+    <div class="note warn">
+        <strong>Правило для практики.</strong> MVP — это не «урезанная версия всего». Это <strong>минимальный набор Must-have историй</strong>, который решает одну корневую проблему заказчика и позволяет проверить гипотезу из Дня 2. Если в MVP попадает более 5–6 историй, скорее всего, это уже не MVP.
+    </div>
+
+    <h3>3.6. Реестр рисков</h3>
+    <p>Риск — это событие, которое может произойти и повлиять на достижение целей проекта. Практика NASA Software Engineering Handbook и руководства по управлению рисками в ПО сходятся в минимальном наборе полей реестра: <strong>описание риска, вероятность, влияние, владелец, стратегия реагирования</strong>.[reference:11][reference:12]</p>
+
+    <p>Для каждого риска выбирается одна из стратегий:</p>
+    <ul>
+        <li><strong>Избежать</strong> — изменить план так, чтобы риск не мог реализоваться.</li>
+        <li><strong>Снизить</strong> — уменьшить вероятность или влияние.</li>
+        <li><strong>Передать</strong> — переложить ответственность (например, на подрядчика или страховку).</li>
+        <li><strong>Принять</strong> — зафиксировать и держать в поле зрения, если влияние низкое или избежать невозможно.</li>
+    </ul>
+
+    <div class="note">
+        <strong>Типичные риски третьего дня:</strong> «заказчик добавит требования в середине спринта» (scope creep), «данные окажутся неполными для проверки MVP», «пользователи не поймут шкалу вероятности». Каждый из них должен попасть в реестр с владельцем и стратегией.
+    </div>
+
+    <!-- ====== ПАРА 2: ВАРИАНТЫ ====== -->
+    <h2>4. Пара 2. Практика: User Stories и критерии приёмки по вариантам</h2>
+
+    <p>Каждая команда продолжает работу со своим вариантом. Задача пары 2 — превратить проверенные потребности из Дня 2 в User Stories и критерии приёмки.</p>
+
+    <div class="note">
+        <strong>Требование:</strong> минимум <strong>5 User Stories</strong>. Каждая проходит проверку по <strong>INVEST</strong>. Как минимум для <strong>двух</strong> историй пишутся критерии приёмки в формате Given-When-Then.
+    </div>
+
+    <!-- Вариант 1 -->
+    <div class="variant">
+        <div class="variant-header">
+            <span class="variant-num">Вариант 1</span>
+            <h3 class="variant-title">Столовая колледжа</h3>
+        </div>
+        <dl>
+            <dt>Потребность из Дня 2</dt>
+            <dd>Студенты отказываются идти в столовую, если видят очередь, но не имеют информации о её длительности заранее.</dd>
+            <dt>Фокус User Stories</dt>
+            <dd>Просмотр прогноза очереди перед выходом; понимание уровня уверенности прогноза; возможность отметить, что прогноз не совпал с реальностью.</dd>
+            <dt>Риск, который нужно учесть</dt>
+            <dd>Студенты могут не доверять прогнозу, если он ошибается чаще, чем ожидалось.</dd>
+        </dl>
+    </div>
+
+    <!-- Вариант 2 -->
+    <div class="variant">
+        <div class="variant-header">
+            <span class="variant-num">Вариант 2</span>
+            <h3 class="variant-title">Библиотека колледжа</h3>
+        </div>
+        <dl>
+            <dt>Потребность из Дня 2</dt>
+            <dd>Основная потеря времени читателя связана с поиском информации о наличии книги, а не с процедурой выдачи.</dd>
+            <dt>Фокус User Stories</dt>
+            <dd>Быстрый поиск книги по названию/автору; отображение статуса «доступна / выдана»; альтернативная рекомендация, если книги нет.</dd>
+            <dt>Риск, который нужно учесть</dt>
+            <dd>Данные о наличии могут обновляться с задержкой, и пользователь получит ложную информацию.</dd>
+        </dl>
+    </div>
+
+    <!-- Вариант 3 -->
+    <div class="variant">
+        <div class="variant-header">
+            <span class="variant-num">Вариант 3</span>
+            <h3 class="variant-title">Организация мероприятий</h3>
+        </div>
+        <dl>
+            <dt>Потребность из Дня 2</dt>
+            <dd>Разрыв между регистрацией и фактической посещаемостью стабилен и может быть учтён при выборе помещения.</dd>
+            <dt>Фокус User Stories</dt>
+            <dd>Просмотр прогноза посещаемости на основе прошлых мероприятий; сравнение прогноза с фактом после мероприятия.</dd>
+            <dt>Риск, который нужно учесть</dt>
+            <dd>Исторических данных мало, прогноз может быть ненадёжным для новых типов мероприятий.</dd>
+        </dl>
+    </div>
+
+    <!-- Вариант 4 -->
+    <div class="variant">
+        <div class="variant-header">
+            <span class="variant-num">Вариант 4</span>
+            <h3 class="variant-title">Куратор учебной группы</h3>
+        </div>
+        <dl>
+            <dt>Потребность из Дня 2</dt>
+            <dd>Задержка в получении данных о пропусках связана с ручным переносом информации, а не с отсутствием отметок.</dd>
+            <dt>Фокус User Stories</dt>
+            <dd>Автоматическое уведомление куратора о систематических пропусках; просмотр динамики посещаемости группы.</dd>
+            <dt>Риск, который нужно учесть</dt>
+            <dd>Преподаватели могут сопротивляться изменению формата отметок, и данные останутся неполными.</dd>
+        </dl>
+    </div>
+
+    <!-- Вариант 5 -->
+    <div class="variant">
+        <div class="variant-header">
+            <span class="variant-num">Вариант 5</span>
+            <h3 class="variant-title">Коворкинг / зона самостоятельной работы</h3>
+        </div>
+        <dl>
+            <dt>Потребность из Дня 2</dt>
+            <dd>Посетители тратят время на поиск свободного места из-за отсутствия информации о занятости.</dd>
+            <dt>Фокус User Stories</dt>
+            <dd>Просмотр текущей занятости мест; понимание, насколько свежи данные; возможность сообщить, что место освободилось.</dd>
+            <dt>Риск, который нужно учесть</dt>
+            <dd>Данные о занятости быстро устаревают, и карта показывает неверную картину.</dd>
+        </dl>
+    </div>
+
+    <!-- Вариант 6 -->
+    <div class="variant">
+        <div class="variant-header">
+            <span class="variant-num">Вариант 6</span>
+            <h3 class="variant-title">Приёмная комиссия</h3>
+        </div>
+        <dl>
+            <dt>Потребность из Дня 2</dt>
+            <dd>Большинство вопросов абитуриентов связано с оценкой собственных шансов, а не с правилами приёма.</dd>
+            <dt>Фокус User Stories</dt>
+            <dd>Ввод баллов и просмотр ориентировочной вероятности поступления; пояснение, на каких данных основан прогноз.</dd>
+            <dt>Риск, который нужно учесть</dt>
+            <dd>Публикация прогноза может изменить поведение абитуриентов и повлиять на конкурсную ситуацию.</dd>
+        </dl>
+    </div>
+
+    <h3>4.1. Задание на пару 2</h3>
+    <ol>
+        <li>Написать <strong>5 User Stories</strong> в формате «Как…, я хочу…, чтобы…».</li>
+        <li>Проверить каждую историю по <strong>INVEST</strong>. Если история не проходит хотя бы один критерий — переписать или разбить.</li>
+        <li>Написать критерии приёмки в формате <strong>Given-When-Then</strong> минимум для двух историй.</li>
+        <li>Зафиксировать истории, которые не удалось сформулировать, как открытый вопрос.</li>
+    </ol>
+
+    <!-- ====== ПАРА 3 ====== -->
+    <h2>5. Пара 3. Практика: MoSCoW, матрица ценности и MVP</h2>
+
+    <h3>5.1. Приоритизация MoSCoW</h3>
+    <p>Команда распределяет все написанные User Stories по четырём категориям. Ключевое правило DSDM: доля усилий на <strong>Must-have не должна превышать ~60%</strong>.[reference:13] Если у команды все истории попали в Must — приоритизация не выполнена.</p>
+
+    <table>
+        <thead><tr><th>User Story</th><th>Категория MoSCoW</th><th>Обоснование</th></tr></thead>
+        <tbody>
+            <tr><td>Просмотр прогноза очереди</td><td>Must</td><td>Без этого продукт не решает корневую проблему</td></tr>
+            <tr><td>Текстовая расшифровка вероятности</td><td>Must</td><td>Без этого пользователь не поймёт цифру</td></tr>
+            <tr><td>Отметка «прогноз не совпал»</td><td>Should</td><td>Важно для обучения, но можно собрать обратную связь вручную</td></tr>
+            <tr><td>История прогнозов за месяц</td><td>Could</td><td>Приятный бонус, не влияет на первое решение</td></tr>
+            <tr><td>Интеграция с кассовой системой</td><td>Won’t</td><td>Вне бюджета и сроков текущего релиза</td></tr>
+        </tbody>
+    </table>
+
+    <h3>5.2. Матрица «ценность — сложность»</h3>
+    <p>Для каждого требования (или истории) оценивается ценность для заказчика и сложность реализации. Визуально это позволяет увидеть <strong>quick wins</strong> (высокая ценность, низкая сложность) и кандидатов на отсечение (низкая ценность, высокая сложность).</p>
+
+    <table>
+        <thead><tr><th></th><th>Низкая сложность</th><th>Высокая сложность</th></tr></thead>
+        <tbody>
+            <tr>
+                <td><strong>Высокая ценность</strong></td>
+                <td><strong>Quick wins — в MVP</strong></td>
+                <td>Планировать после MVP или декомпозировать</td>
+            </tr>
+            <tr>
+                <td><strong>Низкая ценность</strong></td>
+                <td>Можно сделать, если останется время</td>
+                <td><strong>Кандидаты на Won’t</strong></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>5.3. Фиксация MVP-скоупа</h3>
+    <p>MVP определяется как набор историй, попавших в категорию <strong>Must have</strong> и одновременно находящихся в зоне высокой ценности. Если Must-история оказалась высокой сложности, команда должна либо декомпозировать её на меньшие части, либо пересмотреть приоритет с обоснованием.</p>
+
+    <div class="note warn">
+        <strong>Контрольный вопрос:</strong> «Если мы реализуем только этот набор, заказчик сможет принять решение, ради которого затевался проект?» Если ответ «нет» — в MVP не хватает Must-истории. Если ответ «да, но…» — проверьте, не попали ли в MVP Should/Could «на всякий случай».
+    </div>
+
+    <h3>5.4. Задание на пару 3</h3>
+    <ol>
+        <li>Распределить все User Stories по <strong>MoSCoW</strong> с обоснованием каждой категории.</li>
+        <li>Проверить, что доля Must-have по усилию не превышает разумный предел (ориентир DSDM — ~60%).</li>
+        <li>Построить матрицу «ценность — сложность» для всех историй.</li>
+        <li>Зафиксировать <strong>MVP-скоуп</strong> — перечень историй, которые войдут в первую версию.</li>
+    </ol>
+
+    <!-- ====== ПАРА 4 ====== -->
+    <h2>6. Пара 4. Практика: реестр рисков и сдача дня</h2>
+
+    <h3>6.1. Реестр рисков</h3>
+    <p>Команда составляет реестр минимум из <strong>4 рисков</strong>. Для каждого указываются:</p>
+    <ul>
+        <li>Описание риска.</li>
+        <li>Вероятность (высокая / средняя / низкая или шкала 1–5).</li>
+        <li>Влияние (высокое / среднее / низкое или шкала 1–5).</li>
+        <li>Владелец риска (кто следит и реагирует).</li>
+        <li>Стратегия реагирования: избежать / снизить / передать / принять.</li>
+    </ul>
+
+    <table>
+        <thead><tr><th>Риск</th><th>Вероятность</th><th>Влияние</th><th>Владелец</th><th>Стратегия</th></tr></thead>
+        <tbody>
+            <tr>
+                <td>Заказчик добавляет требования в середине спринта</td>
+                <td>Высокая</td>
+                <td>Высокое</td>
+                <td>Аналитик</td>
+                <td>Снизить: зафиксировать Won’t-список и правило «изменения — только через замену»</td>
+            </tr>
+            <tr>
+                <td>Данных за прошлый период недостаточно для проверки MVP</td>
+                <td>Средняя</td>
+                <td>Высокое</td>
+                <td>Разработчик</td>
+                <td>Снизить: предусмотреть ручной сбор обратной связи в первые 2 недели</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>6.2. Задание на пару 4</h3>
+    <ol>
+        <li>Составить реестр из <strong>4 рисков</strong> с полями из раздела 6.1.</li>
+        <li>Для каждого риска явно указать стратегию и обосновать выбор.</li>
+        <li>Записать в дневник практики: какие истории прошли INVEST, какие нет; что вошло в MVP и что осталось за cut line; какие риски признаны ключевыми.</li>
+        <li>Сдать комплект документов преподавателю.</li>
+    </ol>
+
+    <!-- ====== ЧЕК-ЛИСТ ====== -->
+    <h2>7. Состав сдаваемого комплекта</h2>
+    <ul class="checklist">
+        <li>5 User Stories в формате «Как…, я хочу…, чтобы…».</li>
+        <li>Результат проверки каждой истории по INVEST.</li>
+        <li>Критерии приёмки Given-When-Then минимум для 2 историй.</li>
+        <li>MoSCoW-матрица с обоснованием категорий.</li>
+        <li>Матрица «ценность — сложность».</li>
+        <li>Зафиксированный MVP-скоуп.</li>
+        <li>Реестр рисков (минимум 4).</li>
+        <li>Запись в дневнике практики.</li>
+    </ul>
+
+    <!-- ====== КРИТЕРИИ ОЦЕНКИ ====== -->
+    <h2>8. Критерии оценки дня</h2>
+    <table>
+        <thead><tr><th>Критерий</th><th>Вес</th><th>Показатель</th></tr></thead>
+        <tbody>
+            <tr><td>Качество User Stories</td><td>25%</td><td>Формат соблюдён, истории проходят INVEST</td></tr>
+            <tr><td>Критерии приёмки</td><td>20%</td><td>Given-When-Then проверяемы, понятны не-техническому читателю</td></tr>
+            <tr><td>Обоснованность MoSCoW</td><td>20%</td><td>Категории не «все Must», есть Won’t с причиной</td></tr>
+            <tr><td>MVP-скоуп</td><td>15%</td><td>MVP решает корневую проблему и не раздут</td></tr>
+            <tr><td>Реестр рисков</td><td>20%</td><td>Вероятность, влияние, владелец и стратегия заполнены осмысленно</td></tr>
+        </tbody>
+    </table>
+
+    <!-- ====== ИСТОЧНИКИ ====== -->
+    <h2>9. Источники</h2>
+    <ol class="sources">
+        <li><strong>Bill Wake.</strong> «INVEST in Good Stories, and SMART Tasks», xp123.com, 17 августа 2003. Происхождение чек-листа INVEST для оценки качества User Stories.</li>
+        <li><strong>Martin Fowler.</strong> «User Story» (bliki). Формат «Как…, я хочу…, чтобы…», происхождение термина из XP Кента Бека, назначение карточек историй.[reference:14]</li>
+        <li><strong>Mike Cohn.</strong> «User Stories Applied», 2004. Популяризация INVEST и практик написания историй.</li>
+        <li><strong>Agile Alliance.</strong> «What does INVEST Stand For?» Подтверждение авторства Билла Уэйка (2003) и шести критериев INVEST.</li>
+        <li><strong>Dan North / BDD.</strong> Формат Given-When-Then для критериев приёмки: исходное состояние → действие → ожидаемый результат.[reference:16]</li>
+        <li><strong>Dai Clegg.</strong> MoSCoW, 1994; развитие в DSDM с 2002 года. Must-have как «Minimum Usable SubseT», рекомендация доли Must ~60% по усилию (Agile Business Consortium).[reference:17][reference:18]</li>
+        <li><strong>Eric Ries.</strong> «The Lean Startup», 2011. MVP как минимальная версия для прохождения цикла Build-Measure-Learn и получения подтверждённого обучения.[reference:19]</li>
+        <li><strong>Microsoft Learn.</strong> «Minimum Credible Release (MCR) and Minimum Viable Product (MVP)». Разграничение MCR и MVP, «линия отсечения» скоупа.[reference:20]</li>
+        <li><strong>Standish Group CHAOS Report.</strong> Нечёткие и изменчивые требования как одна из главных причин провала; данные о scope creep (28% у «чемпионов», 68% у «отстающих»).[reference:21][reference:22]</li>
+        <li><strong>NASA Software Engineering Handbook (SWE-086).</strong> Структура реестра рисков: описание, вероятность, влияние, владелец, стратегия реагирования.[reference:23]</li>
+        <li><strong>ONES.com.</strong> Практическое руководство по управлению рисками в software-проектах: реестр как «живой список» с вероятностью, влиянием, владельцем и планом реагирования.[reference:24]</li>
+    </ol>
+
+    <div class="footer">
+        Учебная практика «Формализация требований и приоритизация» · День 3 из 5 · 4 курс, специальность «Разработчик программного обеспечения» · Методический документ.
+    </div>
+
+</div>
+</body>
+</html>
