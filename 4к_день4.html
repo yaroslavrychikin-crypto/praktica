@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>День 4. Прототип и подготовка к приёмке | Учебная практика</title>
+<style>
+    :root {
+        --ink: #1a1a2e;
+        --paper: #fafaf7;
+        --accent: #2563eb;
+        --accent-soft: #eff6ff;
+        --muted: #6b7280;
+        --line: #e5e7eb;
+        --warn: #b45309;
+        --warn-bg: #fffbeb;
+        --ok: #166534;
+        --ok-bg: #f0fdf4;
+    }
+    * { box-sizing: border-box; }
+    body {
+        font-family: 'Georgia', 'Times New Roman', serif;
+        background: var(--paper);
+        color: var(--ink);
+        line-height: 1.7;
+        margin: 0;
+        padding: 0;
+    }
+    .page {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 48px 32px 80px;
+    }
+    .kicker {
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        font-size: 0.75rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent);
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+    h1 {
+        font-size: 2.1rem;
+        line-height: 1.2;
+        margin: 0 0 12px;
+        font-weight: 700;
+    }
+    .subtitle {
+        font-size: 1.05rem;
+        color: var(--muted);
+        margin: 0 0 32px;
+    }
+    .meta-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        padding: 16px 0;
+        border-top: 2px solid var(--ink);
+        border-bottom: 1px solid var(--line);
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-bottom: 40px;
+    }
+    .meta-bar strong { color: var(--ink); }
+    h2 {
+        font-size: 1.4rem;
+        margin: 48px 0 16px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--line);
+    }
+    h3 {
+        font-size: 1.12rem;
+        margin: 28px 0 10px;
+    }
+    h4 {
+        font-size: 1rem;
+        margin: 20px 0 8px;
+        color: var(--accent);
+    }
+    p { margin: 0 0 14px; }
+    .note {
+        background: var(--accent-soft);
+        border: 1px solid #bfdbfe;
+        border-radius: 8px;
+        padding: 16px 20px;
+        margin: 18px 0;
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        font-size: 0.9rem;
+    }
+    .note strong { color: var(--accent); }
+    .note.warn {
+        background: var(--warn-bg);
+        border-color: #fcd34d;
+    }
+    .note.warn strong { color: var(--warn); }
+    .note.ok {
+        background: var(--ok-bg);
+        border-color: #bbf7d0;
+    }
+    .note.ok strong { color: var(--ok); }
+
+    .schedule {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        overflow: hidden;
+        margin: 24px 0 32px;
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+    }
+    .schedule-row {
+        display: grid;
+        grid-template-columns: 80px 1fr;
+        border-bottom: 1px solid var(--line);
+    }
+    .schedule-row:last-child { border-bottom: none; }
+    .schedule-row > div { padding: 16px 18px; }
+    .pair-num {
+        background: var(--ink);
+        color: #fff;
+        font-weight: 700;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+    }
+    .pair-body strong { display: block; margin-bottom: 4px; }
+    .type {
+        display: inline-block;
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #e5e7eb;
+        color: #374151;
+        margin-bottom: 6px;
+    }
+    .type.lecture { background: #dbeafe; color: #1e40af; }
+    .type.practice { background: #dcfce7; color: #166534; }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 18px 0 24px;
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        font-size: 0.85rem;
+    }
+    th {
+        text-align: left;
+        background: #f3f4f6;
+        padding: 10px 12px;
+        border-bottom: 2px solid var(--line);
+        font-weight: 700;
+    }
+    td {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+    }
+
+    .variant {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 20px 24px;
+        margin: 18px 0;
+        background: #fff;
+    }
+    .variant-header {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+        border-bottom: 1px dashed var(--line);
+    }
+    .variant-num {
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #fff;
+        background: var(--accent);
+        padding: 4px 10px;
+        border-radius: 4px;
+    }
+    .variant-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin: 0;
+    }
+    .variant dl {
+        margin: 0;
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        font-size: 0.88rem;
+    }
+    .variant dt {
+        font-weight: 700;
+        color: var(--ink);
+        margin-top: 10px;
+    }
+    .variant dd {
+        margin: 2px 0 0 0;
+        color: #374151;
+    }
+
+    ul, ol { margin: 0 0 16px; padding-left: 22px; }
+    li { margin-bottom: 8px; }
+    .checklist { list-style: none; padding-left: 0; }
+    .checklist li::before {
+        content: '☐';
+        margin-right: 10px;
+        color: var(--accent);
+        font-weight: 700;
+    }
+    .footer {
+        margin-top: 56px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        font-size: 0.8rem;
+        color: var(--muted);
+    }
+    .sources {
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        font-size: 0.82rem;
+        color: #374151;
+        line-height: 1.6;
+    }
+    .sources li { margin-bottom: 6px; }
+    code {
+        font-family: 'SF Mono', Consolas, monospace;
+        background: #f3f4f6;
+        padding: 1px 6px;
+        border-radius: 4px;
+        font-size: 0.85em;
+    }
+    .ref {
+        font-size: 0.78rem;
+        color: var(--muted);
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+    }
+    @media (max-width: 600px) {
+        .page { padding: 28px 18px 60px; }
+        h1 { font-size: 1.5rem; }
+        .schedule-row { grid-template-columns: 55px 1fr; }
+        .variant-header { flex-direction: column; gap: 6px; }
+    }
+</style>
+</head>
+<body>
+<div class="page">
+
+    <div class="kicker">Учебная практика · День 4 из 5</div>
+    <h1>Прототип как проверка понимания и подготовка к UAT</h1>
+    <p class="subtitle">Wireframes, кликабельный прототип, тест на понятность, UAT-сценарии и скрипт демо. Сценарий четвёртого дня с заданиями по вариантам.</p>
+
+    <div class="meta-bar">
+        <span><strong>Курс:</strong> 4</span>
+        <span><strong>Специальность:</strong> Разработчик программного обеспечения</span>
+        <span><strong>Формат:</strong> 4 пары по 1,5 часа</span>
+        <span><strong>Тип дня:</strong> лекция + 3 практики</span>
+        <span><strong>Форма работы:</strong> команды по 3–4 человека</span>
+    </div>
+
+    <!-- ====== ЦЕЛИ ====== -->
+    <h2>1. Цели и результаты дня</h2>
+    <p><strong>Цель:</strong> проверить, что команда правильно поняла потребности заказчика, до написания кода — через прототип, тест на понятность и подготовку сценариев приёмки.</p>
+    <p><strong>Задачи:</strong></p>
+    <ul>
+        <li>Создать wireframes ключевых экранов на основе MVP-скоупа из Дня 3.</li>
+        <li>Собрать кликабельный прототип с переходами между экранами.</li>
+        <li>Провести тест на понятность с людьми вне команды и зафиксировать замечания.</li>
+        <li>Составить UAT-сценарии в формате Given-When-Then.</li>
+        <li>Подготовить скрипт демо для заказчика на 3–5 минут.</li>
+    </ul>
+
+    <div class="note">
+        <strong>Обоснование.</strong> Nielsen Norman Group формулирует прототип как <em>гипотезу</em> — «кандидатное проектное решение», а не готовый артефакт для показа. «Порвать код очень дорого. Порвать прототип — нет, особенно если это лист бумаги»[reference:0]. Ранний прототип снижает риск вложить часы в дизайн, который не решает задачу, и защищает команду от преждевременной привязанности к неудачной идее[reference:1]. UAT, в свою очередь, — это финальная стадия проверки, где конечный пользователь или представитель заказчика подтверждает, что软件 действительно соответствует бизнес-потребностям[reference:2].
+    </div>
+
+    <!-- ====== РАСПИСАНИЕ ====== -->
+    <h2>2. Структура дня</h2>
+    <div class="schedule">
+        <div class="schedule-row">
+            <div class="pair-num">Пара 1</div>
+            <div class="pair-body">
+                <span class="type lecture">Лекция</span>
+                <strong>Прототипирование, фиделити, тест на понятность, UAT и структура демо</strong>
+                Low / high fidelity, прототип как гипотеза, task-based testing, Given-When-Then для UAT, скрипт демо.
+            </div>
+        </div>
+        <div class="schedule-row">
+            <div class="pair-num">Пара 2</div>
+            <div class="pair-body">
+                <span class="type practice">Практика</span>
+                <strong>Wireframes и сборка кликабельного прототипа по варианту</strong>
+                4 ключевых экрана, переходы, визуализация ключевого сценария из MVP.
+            </div>
+        </div>
+        <div class="schedule-row">
+            <div class="pair-num">Пара 3</div>
+            <div class="pair-body">
+                <span class="type practice">Практика</span>
+                <strong>Тест на понятность и доработка прототипа</strong>
+                Проверка с 2–3 людьми вне команды, фиксация замечаний, правки.
+            </div>
+        </div>
+        <div class="schedule-row">
+            <div class="pair-num">Пара 4</div>
+            <div class="pair-body">
+                <span class="type practice">Практика + сдача</span>
+                <strong>UAT-сценарии, скрипт демо и сдача результатов дня</strong>
+                3 сценария Given-When-Then, скрипт демо на 3–5 минут, итоговая проверка комплекта.
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== ПАРА 1 ====== -->
+    <h2>3. Пара 1. Теоретический блок</h2>
+
+    <h3>3.1. Прототип — это гипотеза, а не «картинка для показа»</h3>
+    <p>Kara Pernice (Nielsen Norman Group) определяет прототип пользовательского интерфейса как <strong>гипотезу</strong> — «кандидатное проектное решение», которое вы рассматриваете для конкретной проектной проблемы. Самый прямой способ проверить эту гипотезу — <strong>наблюдать, как с ней работает пользователь</strong>[reference:3].</p>
+    <p>Из этого следует практическое правило: <strong>фиделити (уровень детализации) следует за вопросом</strong>, а не за календарём. Если вопрос — «держится ли поток целиком», достаточно бумажного эскиза. Если вопрос — «читается ли этот шрифт и удобно ли меню», нужна реалистичная визуальная детализация[reference:4].</p>
+
+    <h3>3.2. Low fidelity и high fidelity: что выбирать</h3>
+    <table>
+        <thead><tr><th>Тип</th><th>Что это</th><th>Когда использовать</th><th>Риск</th></tr></thead>
+        <tbody>
+            <tr>
+                <td><strong>Low fidelity</strong></td>
+                <td>Бумажные эскизы, простые цифровые wireframes, без детального визуала</td>
+                <td>Проверка потока, структуры, логики переходов</td>
+                <td>Может не выявить проблем с читаемостью и визуальной иерархией</td>
+            </tr>
+            <tr>
+                <td><strong>High fidelity</strong></td>
+                <td>Реалистичный визуал, интерактивные элементы, кликабельные переходы</td>
+                <td>Проверка визуальной ясности, конкретных компонентов, контента</td>
+                <td>Преждевременная «полировка» → команда привязывается к идее, стейкхолдеры воспринимают макет как готовый продукт[reference:5]</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="note warn">
+        <strong>Правило для практики.</strong> Начинать с <strong>low fidelity</strong> для проверки потока. Переходить к <strong>кликабельному прототипу</strong> только после того, как поток выдержал проверку. Не «полировать» экран, пока не проверен путь между экранами[reference:6].
+    </div>
+
+    <h3>3.3. Тест на понятность: что это и как проводить</h3>
+    <p>Тест на понятность (usability testing) — это не «опрос нравится / не нравится». Это проверка того, может ли человек <strong>выполнить задачу</strong> с помощью интерфейса. Два ключевых принципа:</p>
+    <ul>
+        <li><strong>Задачи должны быть реалистичными</strong> — соответствовать типичным рабочим задачам пользователя, а не искусственным «нажмите сюда»[reference:7].</li>
+        <li><strong>Не подсказывать.</strong> Задача формулируется как цель («узнайте, будет ли очередь через час»), а не как инструкция («нажмите на кнопку "Прогноз"»).</li>
+    </ul>
+    <p>Исследование Virtual Prototypes in Usability Testing (Kuutti et al.) сравнивало традиционный <strong>task-based</strong> тест с свободным исследованием прототипа и показало, что структурированные задачи дают более сопоставимые и полезные результаты для проверки конкретных гипотез[reference:8].</p>
+
+    <div class="note ok">
+        <strong>Минимальный протокол теста на понятность:</strong> 2–3 участника вне команды; 3–5 реалистичных задач; наблюдатель фиксирует, где участник застревает и что говорит вслух; после теста — короткое обсуждение, что было непонятно.
+    </div>
+
+    <h3>3.4. UAT и критерии приёмки: Given-When-Then</h3>
+    <p>User Acceptance Testing (UAT) — финальная стадия проверки, в которой конечный пользователь или представитель заказчика подтверждает, что система соответствует бизнес-потребностям и может быть принята[reference:9]. В отличие от системного тестирования, UAT не ищет все технические дефекты — он отвечает на вопрос: <strong>«Это то, что нужно бизнесу?»</strong></p>
+    <p>Критерии приёмки — это условия, которым должен соответствовать продукт или функция, чтобы считаться завершённой. Наиболее распространённый формат — <strong>Given-When-Then</strong> (также известный как Gherkin):</p>
+    <div class="note">
+        <code>Given</code> — исходное состояние / контекст.<br>
+        <code>When</code> — действие или событие.<br>
+        <code>Then</code> — ожидаемый результат.
+    </div>
+    <p>TechTarget описывает сценарный подход к критериям приёмки именно через Given-When-Then: он «усиливает фокус на паттернах ожидаемого рабочего потока пользователя и навигации по приложению»[reference:10]. Agile Alliance отмечает, что формат можно использовать как эвристику для ясности поведения, не обязательно привязываясь к инструменту[reference:11].</p>
+
+    <h3>3.5. Скрипт демо: что показывать и в каком порядке</h3>
+    <p>Демо для заказчика — это не «тур по функциям». Исследование Gong (67 149 записанных демо) показало: ни одна выигравшая демо-сессия не содержала монолога длиннее <strong>76 секунд</strong>. Выигрышные демо следовали порядку проблем, озвученных на discovery-встрече, — <strong>сначала самая большая боль</strong>[reference:12].</p>
+    <p>Питер Кохан («Great Demo!») формулирует принцип так: <strong>«сделай последнее дело первым»</strong> — покажи результат, которого хочет заказчик, прежде чем показывать, как к нему прийти[reference:13].</p>
+
+    <table>
+        <thead><tr><th>Блок демо</th><th>Что делается</th><th>Ориентир по времени</th></tr></thead>
+        <tbody>
+            <tr><td><strong>1. Проблема в мире заказчика</strong></td><td>Напомнить боль, с которой пришёл заказчик</td><td>~1 мин</td></tr>
+            <tr><td><strong>2. Момент ценности</strong></td><td>Показать результат, а не логин-экран</td><td>~2 мин</td></tr>
+            <tr><td><strong>3. Один-два рабочих потока</strong></td><td>Провести по сценарию, который решает главную боль</td><td>~1–2 мин</td></tr>
+            <tr><td><strong>4. Честные ограничения</strong></td><td>Сказать, что пока не входит в MVP и почему</td><td>~1 мин</td></tr>
+            <tr><td><strong>5. Следующий шаг</strong></td><td>Конкретное действие с датой и ответственным</td><td>~30 сек</td></tr>
+        </tbody>
+    </table>
+
+    <!-- ====== ПАРА 2: ВАРИАНТЫ ====== -->
+    <h2>4. Пара 2. Практика: wireframes и кликабельный прототип по вариантам</h2>
+
+    <p>Каждая команда продолжает свой вариант. Задача пары 2 — превратить MVP-скоуп из Дня 3 в <strong>4 wireframes</strong> и собрать <strong>кликабельный прототип</strong> минимум с одним сквозным сценарием.</p>
+
+    <div class="note">
+        <strong>Требование:</strong> 4 экрана, минимум 3 кликабельных перехода. Начинать с low fidelity (структура), затем — кликабельная сборка. Не «полировать» визуал до проверки потока.
+    </div>
+
+    <!-- Вариант 1 -->
+    <div class="variant">
+        <div class="variant-header">
+            <span class="variant-num">Вариант 1</span>
+            <h3 class="variant-title">Столовая колледжа</h3>
+        </div>
+        <dl>
+            <dt>Ключевой сценарий MVP</dt>
+            <dd>Студент перед выходом из аудитории открывает прогноз очереди, видит вероятность и текстовую расшифровку, принимает решение «идти / подождать».</dd>
+            <dt>Экраны для wireframes</dt>
+            <dd>Главный экран с прогнозом; экран «почему такой прогноз» (уверенность / свежесть данных); экран «отметить, что прогноз не совпал»; экран истории прогнозов.</dd>
+            <dt>Что проверять на тесте на понятность</dt>
+            <dd>Понимает ли человек разницу между «вероятность» и «уверенность»; ясно ли, что делать с этой информацией.</dd>
+        </dl>
+    </div>
+
+    <!-- Вариант 2 -->
+    <div class="variant">
+        <div class="variant-header">
+            <span class="variant-num">Вариант 2</span>
+            <h3 class="variant-title">Библиотека колледжа</h3>
+        </div>
+        <dl>
+            <dt>Ключевой сценарий MVP</dt>
+            <dd>Читатель ищет книгу по названию или автору, видит статус «доступна / выдана», получает рекомендацию, если книги нет.</dd>
+            <dt>Экраны для wireframes</dt>
+            <dd>Поиск; карточка книги со статусом; экран «книги нет» с альтернативой; история поиска / сохранённые книги.</dd>
+            <dt>Что проверять на тесте на понятность</dt>
+            <dd>Понятно ли, что означает «доступна»; не воспринимает ли пользователь задержку данных как ошибку.</dd>
+        </dl>
+    </div>
+
+    <!-- Вариант 3 -->
+    <div class="variant">
+        <div class="variant-header">
+            <span class="variant-num">Вариант 3</span>
+            <h3 class="variant-title">Организация мероприятий</h3>
+        </div>
+        <dl>
+            <dt>Ключевой сценарий MVP</dt>
+            <dd>Организатор видит прогноз посещаемости на основе прошлых мероприятий и сравнивает его с фактической регистрацией.</dd>
+            <dt>Экраны для wireframes</dt>
+            <dd>Экран прогноза; экран сравнения «прогноз / факт»; экран мероприятия с историей; экран ограничений прогноза.</dd>
+            <dt>Что проверять на тесте на понятность</dt>
+            <dd>Доверяет ли организатор прогнозу; понимает ли, когда прогноз ненадёжен.</dd>
+        </dl>
+    </div>
+
+    <!-- Вариант 4 -->
+    <div class="variant">
+        <div class="variant-header">
+            <span class="variant-num">Вариант 4</span>
+            <h3 class="variant-title">Куратор учебной группы</h3>
+        </div>
+        <dl>
+            <dt>Ключевой сценарий MVP</dt>
+            <dd>Куратор получает уведомление о систематических пропусках и открывает динамику посещаемости группы.</dd>
+            <dt>Экраны для wireframes</dt>
+            <dd>Лента уведомлений; карточка студента с динамикой; экран группы; экран настройки порога уведомлений.</dd>
+            <dt>Что проверять на тесте на понятность</dt>
+            <dd>Понятно ли, почему пришло уведомление; может ли куратор быстро понять, что делать дальше.</dd>
+        </dl>
+    </div>
+
+    <!-- Вариант 5 -->
+    <div class="variant">
+        <div class="variant-header">
+            <span class="variant-num">Вариант 5</span>
+            <h3 class="variant-title">Коворкинг / зона самостоятельной работы</h3>
+        </div>
+        <dl>
+            <dt>Ключевой сценарий MVP</dt>
+            <dd>Посетитель открывает карту занятости, видит свободные места и понимает, насколько свежи данные.</dd>
+            <dt>Экраны для wireframes</dt>
+            <dd>Карта / список мест; индикатор свежести данных; экран «место освободилось»; экран истории занятости.</dd>
+            <dt>Что проверять на тесте на понятность</dt>
+            <dd>Понимает ли пользователь, что данные могут быть неактуальны; не путает ли «свободно» с «забронировано».</dd>
+        </dl>
+    </div>
+
+    <!-- Вариант 6 -->
+    <div class="variant">
+        <div class="variant-header">
+            <span class="variant-num">Вариант 6</span>
+            <h3 class="variant-title">Приёмная комиссия</h3>
+        </div>
+        <dl>
+            <dt>Ключевой сценарий MVP</dt>
+            <dd>Абитуриент вводит баллы и видит ориентировочную вероятность поступления с пояснением, на каких данных основан прогноз.</dd>
+            <dt>Экраны для wireframes</dt>
+            <dd>Ввод баллов; экран результата с вероятностью; экран «как считается прогноз»; экран ограничений и дисклеймера.</dd>
+            <dt>Что проверять на тесте на понятность</dt>
+            <dd>Не воспринимает ли абитуриент прогноз как гарантию; понимает ли, что вероятность может измениться.</dd>
+        </dl>
+    </div>
+
+    <h3>4.1. Задание на пару 2</h3>
+    <ol>
+        <li>Создать <strong>4 wireframes</strong> ключевых экранов на основе MVP-скоупа из Дня 3.</li>
+        <li>Собрать <strong>кликабельный прототип</strong> (Figma или аналог) минимум с одним сквозным сценарием (3+ перехода).</li>
+        <li>Не «полировать» визуал до проверки потока. Сначала — структура, потом — детали.</li>
+        <li>Зафиксировать, какие экраны остались за пределами прототипа и почему.</li>
+    </ol>
+
+    <!-- ====== ПАРА 3 ====== -->
+    <h2>5. Пара 3. Практика: тест на понятность и доработка</h2>
+
+    <h3>5.1. Как проводить тест</h3>
+    <p>Тест на понятность проводится с <strong>2–3 людьми вне команды</strong>. Это не «покажи и спроси, нравится ли». Участнику даются <strong>реалистичные задачи</strong>, а наблюдатель фиксирует, где он застревает и что говорит.</p>
+
+    <table>
+        <thead><tr><th>Элемент теста</th><th>Требование</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Задачи</strong></td><td>3–5 задач, сформулированных как цель («узнайте, будет ли очередь через час»), а не как инструкция («нажмите кнопку»)</td></tr>
+            <tr><td><strong>Участники</strong></td><td>2–3 человека вне команды, желательно — похожие на целевую аудиторию</td></tr>
+            <tr><td><strong>Наблюдатель</strong></td><td>Фиксирует: где застрял, что сказал вслух, что попытался сделать</td></tr>
+            <tr><td><strong>Без подсказок</strong></td><td>Не объяснять интерфейс во время выполнения задачи</td></tr>
+            <tr><td><strong>После теста</strong></td><td>Короткое обсуждение: что было непонятно и почему</td></tr>
+        </tbody>
+    </table>
+
+    <p>Задачи должны соответствовать <strong>типичным рабочим задачам пользователя</strong>, выявленным ранее[reference:14]. Если задача сформулирована как «нажмите на эту кнопку», тест проверяет не понятность интерфейса, а способность следовать инструкции.</p>
+
+    <div class="note warn">
+        <strong>Что считать провалом теста.</strong> Если участник не может выполнить задачу без подсказки — это не «глупый пользователь». Это сигнал, что интерфейс не communicates то, что задумано. Замечания фиксируются и используются для доработки.
+    </div>
+
+    <h3>5.2. Задание на пару 3</h3>
+    <ol>
+        <li>Подготовить <strong>3–5 реалистичных задач</strong> для теста.</li>
+        <li>Провести тест с <strong>2–3 участниками вне команды</strong>.</li>
+        <li>Зафиксировать результаты: где застряли, что было непонятно, какие формулировки сбили с толку.</li>
+        <li>Внести <strong>минимум 2 правки</strong> в прототип по итогам теста.</li>
+        <li>Записать, какие замечания были приняты, а какие — отклонены и почему.</li>
+    </ol>
+
+    <!-- ====== ПАРА 4 ====== -->
+    <h2>6. Пара 4. Практика: UAT-сценарии, скрипт демо и сдача дня</h2>
+
+    <h3>6.1. UAT-сценарии в формате Given-When-Then</h3>
+    <p>UAT-сценарий описывает проверку того, что система соответствует бизнес-потребности. Формат Given-When-Then делает его проверяемым и понятным заказчику.</p>
+
+    <table>
+        <thead><tr><th>User Story из Дня 3</th><th>UAT-сценарий (Given-When-Then)</th></tr></thead>
+        <tbody>
+            <tr>
+                <td>«Как студент, я хочу видеть прогноз очереди, чтобы решить, идти ли в столовую»</td>
+                <td><strong>Given</strong> студент открыл экран прогноза на сегодня,<br><strong>When</strong> данные обновлены менее 15 минут назад,<br><strong>Then</strong> отображается вероятность в процентах и текстовая расшифровка («Высокая» / «Низкая»).</td>
+            </tr>
+            <tr>
+                <td>«Как читатель, я хочу видеть, доступна ли книга»</td>
+                <td><strong>Given</strong> читатель ввёл название книги в поиск,<br><strong>When</strong> книга найдена в каталоге,<br><strong>Then</strong> отображается статус «Доступна» или «Выдана» и дата последнего обновления данных.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>TechTarget подчёркивает: критерии приёмки должны описывать <strong>наблюдаемое поведение</strong>, а не внутреннюю реализацию. Они служат мостом между потребностью пользователя и проверкой QA / UAT[reference:15].</p>
+
+    <h3>6.2. Скрипт демо</h3>
+    <p>Скрипт демо — это <strong>короткий план</strong>, а не речь наизусть. Он перечисляет шаги, время, что показывается и какую мысль нужно донести. Gong: выигрышные демо — короткие реплики, без монологов длиннее 76 секунд, порядок — от самой большой боли заказчика[reference:16].</p>
+
+    <table>
+        <thead><tr><th>Шаг</th><th>Что показываем</th><th>Что говорим</th><th>Время</th></tr></thead>
+        <tbody>
+            <tr><td>1</td><td>Проблема заказчика (слайд или устно)</td><td>«Вы говорили, что студенты не идут в столовую, если видят очередь»</td><td>30 сек</td></tr>
+            <tr><td>2</td><td>Результат (экран прогноза)</td><td>«Вот прогноз на сегодня: вероятность 73%, высокая»</td><td>1 мин</td></tr>
+            <tr><td>3</td><td>Один рабочий поток</td><td>«Студент видит расшифровку и решает подождать 10 минут»</td><td>1–2 мин</td></tr>
+            <tr><td>4</td><td>Честное ограничение</td><td>«Интеграция с кассовой системой не входит в MVP — вот почему»</td><td>30 сек</td></tr>
+            <tr><td>5</td><td>Следующий шаг</td><td>«Предлагаем пилот на 2 недели, начинаем с понедельника»</td><td>30 сек</td></tr>
+        </tbody>
+    </table>
+
+    <h3>6.3. Задание на пару 4</h3>
+    <ol>
+        <li>Составить <strong>3 UAT-сценария</strong> в формате Given-When-Then, привязанных к User Stories из Дня 3.</li>
+        <li>Написать <strong>скрипт демо</strong> на 3–5 минут по структуре из раздела 6.2.</li>
+        <li>Записать в дневник практики: какие задачи теста на понятность провалились, какие правки внесены, какие UAT-сценарии подготовлены.</li>
+        <li>Сдать комплект документов преподавателю.</li>
+    </ol>
+
+    <!-- ====== ЧЕК-ЛИСТ ====== -->
+    <h2>7. Состав сдаваемого комплекта</h2>
+    <ul class="checklist">
+        <li>4 wireframes ключевых экранов.</li>
+        <li>Ссылка на кликабельный прототип (или скриншоты + описание переходов).</li>
+        <li>Протокол теста на понятность: задачи, участники, где застряли, выводы.</li>
+        <li>Список правок, внесённых по итогам теста (минимум 2).</li>
+        <li>3 UAT-сценария в формате Given-When-Then.</li>
+        <li>Скрипт демо на 3–5 минут.</li>
+        <li>Запись в дневнике практики.</li>
+    </ul>
+
+    <!-- ====== КРИТЕРИИ ОЦЕНКИ ====== -->
+    <h2>8. Критерии оценки дня</h2>
+    <table>
+        <thead><tr><th>Критерий</th><th>Вес</th><th>Показатель</th></tr></thead>
+        <tbody>
+            <tr><td>Соответствие прототипа MVP-скоупу</td><td>20%</td><td>Экраны покрывают ключевой сценарий из Дня 3, а не «всё подряд»</td></tr>
+            <tr><td>Качество теста на понятность</td><td>25%</td><td>Задачи реалистичны, участники вне команды, замечания зафиксированы, правки внесены</td></tr>
+            <tr><td>UAT-сценарии</td><td>25%</td><td>Given-When-Then проверяемы, привязаны к потребностям, понятны заказчику</td></tr>
+            <tr><td>Скрипт демо</td><td>20%</td><td>Начинается с результата / боли, есть честное ограничение и следующий шаг</td></tr>
+            <tr><td>Рефлексия в дневнике</td><td>10%</td><td>Зафиксировано, что не сработало и что изменено</td></tr>
+        </tbody>
+    </table>
+
+    <!-- ====== ИСТОЧНИКИ ====== -->
+    <h2>9. Источники</h2>
+    <ol class="sources">
+        <li><strong>Kara Pernice, Nielsen Norman Group.</strong> «UX Prototypes: Low Fidelity vs. High Fidelity». Прототип как гипотеза; «порвать код дорого, порвать прототип — нет»; выбор фиделити под вопрос тестирования[reference:17].</li>
+        <li><strong>Ray, Zurb Radar.</strong> «Cheap Prototypes Answer Expensive Questions». Fidelity follows the question; преждевременная полировка ведёт к привязанности к неудачной идее и ложному сигналу стейкхолдерам[reference:18].</li>
+        <li><strong>Kuutti K. et al.</strong> «Virtual Prototypes in Usability Testing». Сравнение task-based usability test и free exploration; task-based подход для проверки конкретных гипотез[reference:19].</li>
+        <li><strong>SAP Design Guild.</strong> «Choose Realistic Tasks». Задачи теста должны соответствовать типичным рабочим задачам пользователя[reference:20].</li>
+        <li><strong>TechTarget.</strong> «Acceptance criteria: What it is and its best practices». Given-When-Then как сценарный формат критериев приёмки; фокус на наблюдаемом поведении[reference:21].</li>
+        <li><strong>Agile Alliance.</strong> Given-When-Then как эвристика для ясности поведения, не обязательно привязанная к инструменту[reference:22].</li>
+        <li><strong>Kexintest.</strong> «软件验收测试的标准和方法». UAT как финальная стадия подтверждения соответствия бизнес-потребностям; стандарты IEEE 829 / ISO 29119[reference:23].</li>
+        <li><strong>Waveup.</strong> «Product Demo Presentation: Outline, Script & Free Template». Структура демо, данные Gong (67 149 демо, монолог &lt; 76 сек), принцип «сначала результат»[reference:24].</li>
+        <li><strong>ISO 9241-210:2019.</strong> Human-centred design for interactive systems; прототипирование как итеративная деятельность по проверке проектных решений с участием пользователей[reference:25].</li>
+    </ol>
+
+    <div class="footer">
+        Учебная практика «Прототип и подготовка к приёмке» · День 4 из 5 · 4 курс, специальность «Разработчик программного обеспечения» · Методический документ.
+    </div>
+
+</div>
+</body>
+</html>
